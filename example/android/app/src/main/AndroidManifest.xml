@@ -5,6 +5,7 @@
         android:label="Shapes"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         tools:replace="android:label"> <!-- Add tools:replace here -->
         
         <activity
