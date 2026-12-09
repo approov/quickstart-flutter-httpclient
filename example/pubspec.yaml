@@ -73,14 +73,6 @@ flutter:
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
-  assets:
-    - images/approov.png
-    - images/circle.png
-    - images/confused.png
-    - images/hello.png
-    - images/rectangle.png
-    - images/square.png
-    - images/triangle.png
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 

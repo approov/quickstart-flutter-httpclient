@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The canvas token of the Shapes app, behind the app while it starts -->
+    <color name="canvas">#FAF9F6</color>
+</resources>
