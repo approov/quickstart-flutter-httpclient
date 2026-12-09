@@ -13,7 +13,7 @@ Note that the minimum OS requirement for iOS is 12 and for Android the minimum S
 The Approov integration is available via [`pub-dev`](https://pub.dev/packages/approov_service_flutter_httpclient) package. This allows inclusion into the project by simply specifying a dependency in the `pubspec.yaml` files for the app. In the `dependencies:` section of `pubspec.yaml` file add the following package reference:
 
 ```yaml
-approov_service_flutter_httpclient: ^3.5.8
+approov_service_flutter_httpclient: ^3.7.0
 ```
 
 This package is actually an open source wrapper layer that allows you to easily use Approov with `Flutter`. This has a further dependency to the closed source [Android Approov SDK](https://github.com/approov/approov-android-sdk) and [iOS Approov SDK](https://github.com/approov/approov-ios-sdk) packages. Those are automatically added as dependencies for the platform specific targets.
@@ -38,13 +38,27 @@ Please [read this](https://approov.io/docs/latest/approov-usage-documentation/#t
 
 ### IOS
 
-The `approov_service_flutter_httpclient` generates a [Cocoapods](https://cocoapods.org) dependency file which can be installed by executing:
+The package works with Swift Package Manager, the default from Flutter 3.44, and with [CocoaPods](https://cocoapods.org). With Swift Package Manager you need to do nothing more.
+
+With CocoaPods, the Approov SDK pod comes from GitHub, not from the CocoaPods trunk. Add it to the `Runner` target in `ios/Podfile`:
+
+```ruby
+target 'Runner' do
+  pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
+
+  flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
+end
+```
+
+Then run:
 
 ```Bash
 pod install
 ```
 
 in the directory containing the iOS project files.
+
+Xcode 27 builds only for iOS 15 or later. Set the deployment target of your app to iOS 15.0 or later, and raise the pods in the `post_install` block of your `Podfile`. The [example Podfile](example/ios/Podfile) shows how.
 
 ## USING APPROOV WITH HTTP CLIENT
 

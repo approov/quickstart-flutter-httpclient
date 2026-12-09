@@ -29,6 +29,7 @@ import 'shapes/shapes_screen.dart';
 
 // Shapes API v1 is protected by an API key only - this is used initially and for SECRETS PROTECTION
 // v3 is protected by an API key and an Approov token - use this for API PROTECTION
+// v5 also checks the request's message signature - use this for API PROTECTION with message signing
 const String API_VERSION = 'v1';
 
 // Endpoint URLs to be used
@@ -58,6 +59,9 @@ Future<void> main() async {
 
   // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
   //ApproovService.addSubstitutionHeader("api-key", null);
+
+  // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING MESSAGE SIGNING ***
+  //ApproovService.setServiceMutator(ApproovDefaultMessageSigning.combined());
 
   // execute the main function of the app
   runApp(ShapesApp(

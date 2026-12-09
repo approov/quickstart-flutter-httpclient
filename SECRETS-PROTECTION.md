@@ -145,15 +145,6 @@ In addition to secret values defined in the Approov cloud, it is also possible t
 
 App instance secure strings can be set and retrived using the [secret fetching code](#obtaining-the-secret-explicitly). You can define a new value for a given secret name by passing a value in the second parameter of `fetchSecureString`, rather than `null`. An empty string may be used to delete the secure string completely.
 
-### Prefetching
-If you wish to reduce the latency associated with substituting the first secret, then construct an `ApproovClient` soon after app initialization (to provide the configuration string) and then call:
-
-```Dart
-ApproovService.prefetch()
-```
-
-This initiates the process of fetching the required information as a background task, so that it is available immediately when subsequently needed. Note the information will automatically expire after approximately 5 minutes.
-
 ### Prechecking
 You may wish to do an early check in your app to present a warning to the user if it is not going to be able to access secrets because it fails the attestation process. Here is an example of calling the appropriate method in `ApproovService`:
 
