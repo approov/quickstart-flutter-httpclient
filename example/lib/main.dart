@@ -32,8 +32,11 @@ import 'package:logger/logger.dart';
 const String API_VERSION = 'v1';
 
 // Endpoint URLs to be used
-const String HELLO_URL = "https://shapes.approov.io/$API_VERSION/hello";
+const String HELLO_URL = "https://shapes.approov.io/hello";
 const String SHAPE_URL = "https://shapes.approov.io/$API_VERSION/shapes";
+
+// Sent as X-Approov-Quickstart on every request, so the Shapes API can count each quickstart
+const String QUICKSTART_ID = "quickstart-flutter-httpclient";
 
 // API key 'yXClypapWNHIifHUWmBIyPFAm' used to protect the shapes endpoint. Change this to 'shapes_api_key_placeholder' when
 // using SECRETS PROTECTION
@@ -86,7 +89,8 @@ class _ShapesState extends State<Shapes> {
       _statusImageName = "images/approov.png";
     });
     try {
-      http.Response response = await _client.get(Uri.parse(HELLO_URL));
+      http.Response response = await _client.get(Uri.parse(HELLO_URL),
+          headers: {"api-key": API_KEY, "X-Approov-Quickstart": QUICKSTART_ID});
       if (response.statusCode == 200) {
         Log.i("$TAG: Received connectivity response: ${utf8.decode(response.bodyBytes)}");
         _statusText = '${response.statusCode}: ${response.reasonPhrase}';
@@ -112,7 +116,8 @@ class _ShapesState extends State<Shapes> {
       _statusImageName = "images/approov.png";
     });
     try {
-      http.Response response = await _client.get(Uri.parse(SHAPE_URL), headers: {"api-key": API_KEY});
+      http.Response response = await _client.get(Uri.parse(SHAPE_URL),
+          headers: {"api-key": API_KEY, "X-Approov-Quickstart": QUICKSTART_ID});
       if (response.statusCode == 200) {
         Log.i("$TAG: Received a shape response from the Approov shapes server: ${utf8.decode(response.bodyBytes)}");
         Map<String, dynamic> json = jsonDecode(response.body);
@@ -170,6 +175,7 @@ class _ShapesState extends State<Shapes> {
 
       HttpClientRequest request = await client.getUrl(Uri.parse(SHAPE_URL));
       request.headers.set("api-key", API_KEY);
+      request.headers.set("X-Approov-Quickstart", QUICKSTART_ID);
       HttpClientResponse response = await request.close();
       if (response.statusCode == 200) {
         final responseString = await response.transform(utf8.decoder).join();
