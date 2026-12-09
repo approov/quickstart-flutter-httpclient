@@ -15,14 +15,14 @@
  * OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import 'dart:convert';
-import 'dart:isolate';
-import 'dart:io';
+// The tutorial names below are kept as they are in the README
+// ignore_for_file: constant_identifier_names
 
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:logger/logger.dart';
+
+import 'shapes/shapes_request.dart';
+import 'shapes/shapes_screen.dart';
 
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 //import 'package:approov_service_flutter_httpclient/approov_service_flutter_httpclient.dart';
@@ -42,6 +42,12 @@ const String QUICKSTART_ID = "quickstart-flutter-httpclient";
 // using SECRETS PROTECTION
 const API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
 
+// *** COMMENT THE LINE BELOW FOR APPROOV ***
+final http.Client _client = http.Client();
+
+// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+//final http.Client _client = ApproovClient();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -54,184 +60,13 @@ Future<void> main() async {
   //ApproovService.addSubstitutionHeader("api-key", null);
 
   // execute the main function of the app
-  runApp(Shapes());
-}
-
-class Shapes extends StatefulWidget {
-  @override
-  _ShapesState createState() => _ShapesState();
-}
-
-class _ShapesState extends State<Shapes> {
-  // logger
-  static Logger Log = Logger();
-
-  // logging tag
-  static const String TAG = "APPROOV SHAPES FLUTTER";
-
-  // Name of the image that shows the current app status
-  String _statusImageName = 'images/approov.png';
-
-  // Status text to display below the image
-  String _statusText = '';
-
-  // *** COMMENT THE LINE BELOW FOR APPROOV ***
-  final http.Client _client = http.Client();
-
-  // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
-  //final http.Client _client = ApproovClient();
-
-  // Function called when 'Hello' button is pressed
-  void hello() async {
-    Log.i("$TAG: Hello button pressed. Checking connectivity...");
-    setState(() {
-      _statusText = "Checking connectivity...";
-      _statusImageName = "images/approov.png";
-    });
-    try {
-      http.Response response = await _client.get(Uri.parse(HELLO_URL),
-          headers: {"api-key": API_KEY, "X-Approov-Quickstart": QUICKSTART_ID});
-      if (response.statusCode == 200) {
-        Log.i("$TAG: Received connectivity response: ${utf8.decode(response.bodyBytes)}");
-        _statusText = '${response.statusCode}: ${response.reasonPhrase}';
-        _statusImageName = 'images/hello.png';
-      } else {
-        Log.i("$TAG: Error on connectivity request: ${response.statusCode}");
-        _statusText = "${response.statusCode}: ${response.reasonPhrase}";
-        _statusImageName = 'images/confused.png';
-      }
-    } catch (e) {
-      _statusText = e.toString();
-      _statusImageName = 'images/confused.png';
-      Log.e("$TAG: ${e.toString()}");
-    }
-    setState(() {});
-  }
-
-  // Function called when 'Shape' button is pressed
-  void shape() async {
-    Log.i("$TAG: Shape button pressed. Attempting to get a shape response from the Approov shapes server...");
-    setState(() {
-      _statusText = "Getting a shape...";
-      _statusImageName = "images/approov.png";
-    });
-    try {
-      http.Response response = await _client.get(Uri.parse(SHAPE_URL),
-          headers: {"api-key": API_KEY, "X-Approov-Quickstart": QUICKSTART_ID});
-      if (response.statusCode == 200) {
-        Log.i("$TAG: Received a shape response from the Approov shapes server: ${utf8.decode(response.bodyBytes)}");
-        Map<String, dynamic> json = jsonDecode(response.body);
-        _statusText = '${response.statusCode}: ${response.reasonPhrase}';
-        _statusImageName = 'images/${(json["shape"] as String).toLowerCase()}.png';
-      } else {
-        Log.i("$TAG: Error on shape request: ${response.statusCode}");
-        Map<String, dynamic> json = jsonDecode(response.body);
-        _statusText = "${response.statusCode}: ${response.reasonPhrase}\n${json['status']}";
-        _statusImageName = 'images/confused.png';
-      }
-    } catch (e) {
-      _statusText = e.toString();
-      _statusImageName = 'images/confused.png';
-      Log.e("$TAG: ${e.toString()}");
-    }
-    setState(() {});
-  }
-
-  // Function called when 'Shape (Isolate)' button is pressed
-  void shapeIsolate() async {
-    Log.i(
-      "$TAG: Shape (Isolate) button pressed. Attempting to get a shape response from the Approov shapes server via an Isolate...",
-    );
-    setState(() {
-      _statusText = "Getting a shape...";
-      _statusImageName = "images/approov.png";
-    });
-    final resultPort = ReceivePort();
-    RootIsolateToken rootIsolateToken = RootIsolateToken.instance!;
-    await Isolate.spawn(_isolateFetch, [resultPort.sendPort, rootIsolateToken]);
-    final shape = await resultPort.first;
-    _statusText = "Received shape from isolate";
-    _statusImageName = 'images/$shape.png';
-    setState(() {});
-  }
-
-  // Function run within an isolate to fetch a Shape using the lower
-  // level HttpClient API.
-  static Future<String> _isolateFetch(List<dynamic> args) async {
-    SendPort responsePort = args[0];
-    RootIsolateToken rootIsolateToken = args[1];
-    BackgroundIsolateBinaryMessenger.ensureInitialized(rootIsolateToken);
-    String shape = "confused";
-    try {
-      // *** COMMENT THE LINE BELOW FOR APPROOV ***
-      HttpClient client = HttpClient();
-
-      // *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV ***
-      //await ApproovService.initialize('<enter-your-config-string-here>');
-      //HttpClient client = ApproovHttpClient();
-
-      // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
-      //ApproovService.addSubstitutionHeader("api-key", null);
-
-      HttpClientRequest request = await client.getUrl(Uri.parse(SHAPE_URL));
-      request.headers.set("api-key", API_KEY);
-      request.headers.set("X-Approov-Quickstart", QUICKSTART_ID);
-      HttpClientResponse response = await request.close();
-      if (response.statusCode == 200) {
-        final responseString = await response.transform(utf8.decoder).join();
-        Log.i("$TAG: Received a shape response from the Approov shapes server: $responseString");
-        Map<String, dynamic> json = jsonDecode(responseString);
-        shape = (json["shape"] as String).toLowerCase();
-      } else {
-        Log.i("$TAG: Error on shape request: ${response.statusCode}");
-      }
-    } catch (e) {
-      Log.e("$TAG: ${e.toString()}");
-    }
-    Isolate.exit(responsePort, shape);
-  }
-
-  // Widget displaying the status of the app as an image and an explanatory text
-  Widget statusImgTxt(String statusImageName, String statusText) {
-    return Column(
-      children: [
-        // Status image
-        Image.asset(statusImageName, width: 600, height: 240, fit: BoxFit.contain),
-        // Status text
-        Text(statusText),
-      ],
-    );
-  }
-
-  // Widget for the 'Hello' and 'Shape' buttons
-  Widget buttons() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-        // Hello button
-        TextButton(onPressed: hello, child: Text('Hello')),
-        // Shape button
-        TextButton(onPressed: shape, child: Text('Shape')),
-        // Shape Isolate button
-        TextButton(onPressed: shapeIsolate, child: Text('Shape (Isolate)')),
-      ],
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Approov Shapes',
-      home: Scaffold(
-        body: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Text('Approov Shapes', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w400)),
-            statusImgTxt(_statusImageName, _statusText),
-            buttons(),
-          ],
-        ),
-      ),
-    );
-  }
+  runApp(ShapesApp(
+    request: ShapesRequest(
+      client: _client,
+      helloUrl: HELLO_URL,
+      shapesUrl: SHAPE_URL,
+      apiKey: API_KEY,
+      quickstartId: QUICKSTART_ID,
+    ),
+  ));
 }
