@@ -35,6 +35,7 @@ Nine steps, about 20 minutes. Each line of code you change is marked with a `STE
 * The [Approov CLI](https://docs.approov.io/getting-started/cli-installation/), signed in. Step 9 needs an admin role.
 * [Flutter](https://docs.flutter.dev/get-started/install) 3.29.2 or later, set up for Android or iOS.
 * For Android: an emulator or phone with Android 6.0 or later.
+* For Android: JDK 17 or 21. This project's Gradle 8.10.2 does not run on JDK 25, which the current Android Studio bundles. Point Flutter at your JDK with `flutter config --jdk-dir <path>`.
 * For iOS: [Xcode](https://developer.apple.com/xcode/) 27.2 or later, [CocoaPods](https://cocoapods.org), and an iPhone simulator or an iPhone with iOS 15 or later.
 * This repo:
 
