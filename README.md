@@ -95,11 +95,13 @@ The meter at the top shows what the API checks. Right now it checks only an API 
       approov_service_flutter_httpclient: ^3.7.0
     ```
 
-2. For iOS, also uncomment the `STEP 2` line in `example/ios/Podfile`. The Approov SDK pod comes from GitHub, not from the CocoaPods trunk:
+2. For iOS with CocoaPods (Flutter 3.29 to 3.43, or Swift Package Manager turned off), also uncomment the `STEP 2` line in `example/ios/Podfile`. The Approov SDK pod comes from GitHub, not from the CocoaPods trunk:
 
     ```ruby
       pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
     ```
+
+    With Swift Package Manager, leave it commented: the package brings the SDK itself, and the pod would add a second copy.
 
 3. Stop the app if it is running, and get the package:
 
@@ -112,7 +114,7 @@ The package brings in the Approov SDK 3.7.0 for Android and iOS.
 <details>
 <summary>Swift Package Manager</summary>
 
-Flutter 3.29 builds iOS plugins with CocoaPods, so this tutorial uses the `Podfile`. If your Flutter uses Swift Package Manager (the default from Flutter 3.44), you don't need the `Podfile` line. More in the [package README](https://github.com/approov/approov-service-flutter-httpclient#ios).
+Swift Package Manager is the default from Flutter 3.44. The package then adds the Approov SDK as a Swift package, so the `Podfile` line stays commented. More in the [package README](https://github.com/approov/approov-service-flutter-httpclient#ios).
 </details>
 
 <picture>
