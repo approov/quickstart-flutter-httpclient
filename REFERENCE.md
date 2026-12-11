@@ -5,6 +5,8 @@ This provides a reference for all of the static methods defined on `ApproovServi
 import 'package:approov_service_flutter_httpclient/approov_service_flutter_httpclient.dart';
 ```
 
+This page covers the methods this quickstart uses most. The [service layer reference](https://github.com/approov/approov-service-flutter-httpclient/blob/main/REFERENCE.md) lists every method of version 3.7.0.
+
 Various methods may throw an `ApproovException` if there is a problem. The member `cause` provides a descriptive message.
 
 If a method throws an `ApproovNetworkException` (a subclass of `ApproovException`) then this indicates the problem was caused by a networking issue, and a user initiated retry should be allowed.
@@ -22,14 +24,16 @@ This will throw an `ApproovException` if a second attempt is made at initializat
 
 An optional `comment` parameter may also be provided to support [Reinitializing the SDK](https://approov.io/docs/latest/approov-direct-sdk-integration/#reinitializing-the-sdk).
 
-## setProceedOnNetworkFail
-If the provided `proceed` value is `true` then this indicates that the network interceptor should proceed anyway if it is not possible to obtain an Approov token due to a networking failure. If this is called then the backend API can receive calls without the expected Approov token header being added, or without header/query parameter substitutions being made. This should only ever be used if there is some particular reason, perhaps due to local network conditions, that you believe that traffic to the Approov cloud service will be particularly problematic.
+## setServiceMutator
+Sets the `ApproovServiceMutator` that decides what happens to each request, for example whether a request goes ahead when no Approov token could be fetched. Pass `null` to go back to the default, `ApproovServiceMutator.CLOSE_FAILURE`. A successful `initialize` also resets it, so call this after `initialize`.
 
 ```Dart
-static void setProceedOnNetworkFail(bool proceed)
+static void setServiceMutator(ApproovServiceMutator? mutator)
 ```
 
-Note that this should be used with *CAUTION* because it may allow a connection to be established before any dynamic pins have been received via Approov, thus potentially opening the channel to a MitM.
+Two mutators are ready to use: `ApproovServiceMutator.ALWAYS_PROCEED`, which never fails a request because of its token fetch, and `ApproovDefaultMessageSigning.combined()`, which also adds [message signatures](https://github.com/approov/approov-service-flutter-httpclient/blob/main/ADVANCED.md#message-signing) to each request that carries a valid Approov token.
+
+Version 3.7.0 removed `setProceedOnNetworkFail`. Use `ApproovServiceMutator.ALWAYS_PROCEED` or `setUseApproovStatusIfNoToken(true)` instead.
 
 ## setDevKey
 [Sets a development key](https://approov.io/docs/latest/approov-usage-documentation/#using-a-development-key) in order to force an app to be passed. This can be used if the app has to be resigned in a test environment and would thus fail attestation otherwise.
@@ -38,12 +42,14 @@ Note that this should be used with *CAUTION* because it may allow a connection t
 static void setDevKey(String devKey) async
 ```
 
-## setApproovHeader
-Sets the `header` that the Approov token is added on, as well as an optional `prefix` String (such as "`Bearer `"). Set `prefix` to the empty string if it is not required. By default the token is provided on `Approov-Token` with no prefix.
+## setTokenHeader
+Sets the `header` that the Approov token is added on, as well as an optional `prefix` String (such as "`Bearer `"). Set `prefix` to `null` or the empty string if it is not required. By default the token is provided on `Approov-Token` with no prefix.
 
 ```Dart
-static void setApproovHeader(String header, String prefix)
+static void setTokenHeader(String header, String? prefix)
 ```
+
+`setApproovHeader` is the old name of this method. It still works in version 3.7.0 but is deprecated.
 
 ## setBindingHeader
 Sets a binding `header` that may be present on requests being made. This is for the [token binding](https://approov.io/docs/latest/approov-usage-documentation/#token-binding) feature. A header should be chosen whose value is unchanging for most requests (such as an Authorization header). If the `header` is present, then a hash of the `header` value is included in the issued Approov tokens to bind them to the value. This may then be verified by the backend API integration.
@@ -87,13 +93,6 @@ Removes an exclusion URL regular expression (`urlRegex`) previously added using 
 
 ```Dart
 static void removeExclusionURLRegex(String urlRegex)
-```
-
-## prefetch
-Performs a fetch to lower the effective latency of a subsequent token fetch or secure string fetch by starting the operation earlier so the subsequent fetch may be able to use cached data. This initiates the prefetch in a background thread.
-
-```Dart
-static void prefetch() async
 ```
 
 ## precheck
@@ -160,7 +159,7 @@ static Future<String> fetchCustomJWT(String payload) async
 This throws `ApproovException` if there was a problem obtaining the custom JWT.
 
 ## getLastARC
-Obtains the last [Attestation Response Code](https://ext.approov.io/docs/latest/approov-usage-documentation/#attestation-response-code) provided a network request to the Approov servers has succeeded.
+Obtains the [Attestation Response Code](https://ext.approov.io/docs/latest/approov-usage-documentation/#attestation-response-code) of the last token fetch. It makes no token fetch of its own, and returns an empty string if there is no ARC.
 
 ```Dart
 static Future<String> getLastARC() async

@@ -32,10 +32,9 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.1
-  logger: ^2.0.2
 
   # *** UNCOMMENT THE LINES BELOW FOR APPROOV ***
-  #approov_service_flutter_httpclient: ^3.5.8
+  #approov_service_flutter_httpclient: ^3.7.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -44,7 +43,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_launcher_icons: ^0.9.0
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -52,10 +50,6 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
-flutter_icons:
-  image_path: "assets/icon/icon.png"
-  android: true
-  ios: true
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -74,14 +68,6 @@ flutter:
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
-  assets:
-    - images/approov.png
-    - images/circle.png
-    - images/confused.png
-    - images/hello.png
-    - images/rectangle.png
-    - images/square.png
-    - images/triangle.png
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 

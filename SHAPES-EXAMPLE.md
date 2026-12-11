@@ -6,19 +6,19 @@ This quickstart is written specifically for native Android and iOS apps that are
 * Access to a trial or paid Approov account
 * The `approov` command line tool [installed](https://approov.io/docs/latest/approov-installation/) with access to your account
 * [Android Studio](https://developer.android.com/studio) installed (version Ladybug 2024.2.2 is used in this guide) if you will build the Android app
-* [Xcode](https://developer.apple.com/xcode/) installed (version 16.3 is used in this guide) to build the iOS app
-* [Cocoapods](https://cocoapods.org) installed to support iOS building (1.16.2 used in this guide)
+* [Xcode](https://developer.apple.com/xcode/) installed (version 27.2 is used in this guide) to build the iOS app. Xcode 27 builds for iOS 15 or later, so the example app's deployment target is iOS 15.0.
+* [Cocoapods](https://cocoapods.org) installed to support iOS building (1.17.0 used in this guide)
 * [Flutter](https://flutter.dev) stable version 3.29.2 is used in this guide. Note that integration is not possible with stable versions earlier than Flutter 3.7.
 * The contents of this repo
 
 
 ## RUNNING THE SHAPES APP WITHOUT APPROOV
 
-The Shapes App is a simple Flutter application which demonstrates using the [Client class](https://pub.dev/documentation/http/latest/http/Client-class.html) of the Flutter [http package](https://pub.dev/packages/http) and the [HttpClient class](https://api.dart.dev/stable/2.10.1/dart-io/HttpClient-class.html) of the Dart [IO library](https://api.dart.dev/stable/2.10.1/dart-io/dart-io-library.html) to make HTTP requests.
+The Shapes App is a simple Flutter application which uses the [Client class](https://pub.dev/documentation/http/latest/http/Client-class.html) of the Flutter [http package](https://pub.dev/packages/http) to make HTTP requests. The client runs on the [HttpClient class](https://api.dart.dev/stable/latest/dart-io/HttpClient-class.html) of the Dart IO library. The [README](README.md#using-approov-with-dart-io-httpclient) shows how to use Approov with `HttpClient` directly, and from [isolates](README.md#isolates).
 
 Before building the Flutter Shapes app, make sure that your system is set up for Flutter development by following the instructions at [Flutter Get Started](https://flutter.dev/docs/get-started/install).
 
-The application consists mostly of boilerplate code, apart from the definitions of the shapes server’s URLs and the `onPressed` callbacks (`hello()` and `shape()`) for the buttons along the bottom of the screen.
+The tutorial steps change only three files: `example/pubspec.yaml`, `example/ios/Podfile` and `example/lib/main.dart`. `main.dart` holds the shapes server's URLs, the API key and the HTTP client. The screen and the request code are in `example/lib/shapes/`, and you do not need to change them.
 
 To run the app on an attached device, open a shell terminal at the `quickstart-flutter-httpclient/example` directory and type:
 
@@ -32,23 +32,27 @@ You should now be able to use the app to say hello and get shapes.
     <img src="readme-images/flutter-shapes-app-start.png" width="256" title="Shapes App">
 </p>
 
-The _Hello_, _Shape_ and _Shape (Isolate)_ buttons initiate API requests to the shapes server, using the Flutter http package's Client. For example, the _Hello_ button initiates a `GET` request to the `shapes.approov.io/v1/hello` endpoint.
+The _Protection_ meter at the top shows which checks the shapes endpoint makes. It reads them from the path of the shapes URL in `main.dart`, so it changes as you follow this guide. Tap _Say hello_ to send a `GET` request to `https://shapes.approov.io/hello`. This tests that the app can reach the shapes server, and checks that you have built, installed and run the app correctly:
 
-On a successful _hello_ request to `/v1/hello`, the client app will say hello with a smile, while a failure or unsuccessful response will return a frown with some explanation of the error. The purpose of this simple endpoint is really just to test connectivity and to verify that you have built, installed and run the demo app correctly.
-
-<a>
+<p>
     <img src="readme-images/flutter-shapes-app-okay.png" width="256" title="Shapes App Good">
-</a>
+</p>
 
-Tap _Shape_ and you should see this (or a different shape):
+Tap _Get shape_ and you should see this (or a different shape):
 
-<a>
-    <img src="readme-images/flutter-shapes-app-square.png" width="256" title="Triangle">
-</a>
+<p>
+    <img src="readme-images/flutter-shapes-app-square.png" width="256" title="Shape">
+</p>
 
 This contacts `https://shapes.approov.io/v1/shapes` to get the name of a random shape. This endpoint is protected with an API key that is built into the code, and therefore can be easily extracted from the app.
 
-Tapping the _Shape (Isolate)_ button will also show a shape, but the API call in this case is made from a new Isolate that is spawned for this purpose. This is to illustrate how Approov can be integrated into apps that make use of isolates for networking calls.
+The card under the shape shows the result of the last request. When the server rejects a request, the card shows its reason, a _What to check_ hint and the request ID. Each request also writes one line to the log, for example:
+
+```
+Shapes GET /v1/shapes 200 - -
+```
+
+The line gives the path, the HTTP status (or `no-response` or `not-sent`), the error code and the request ID. Include it if you contact Approov support.
 
 The subsequent steps of this guide show you how to provide better protection, either using an Approov Token or by migrating the API key to become an Approov managed secret.
 
@@ -75,6 +79,8 @@ If the Android build fails with `Manifest merger failed : Attribute application@
 ### iOS Potential Issues
 If the iOS build fails with an error related to `Pods-Runner` then navigate inside `ios` folder using `cd ios` and run `pod install`.
 
+If the iOS build fails with `The iOS Simulator deployment target 'IPHONEOS_DEPLOYMENT_TARGET' is set to 12.0`, your Xcode builds only for iOS 15 or later. The example app and its `Podfile` already ask for iOS 15.0. Run `pod install` again so the pods pick up the setting.
+
 If the iOS build fails with an error complaining about missing `.xcconfig` files, like for example `error: could not find included file Pods/Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig in search paths` you need to open the xcode workspace file `example/ios/ios/Runner.xcworkspace` and await for Xcode to reindex all the files. Then close the workspace and run the test app again.
 
 If the iOS build fails with a signing error, open the Xcode project located in `quickstart-flutter-httpclient/example/ios/Runner.xcworkspace`:
@@ -93,62 +99,60 @@ Approov protection is provided through the `approov_service_flutter_httpclient` 
 
 In the configuration file `quickstart-flutter-httpclient/example/pubspec.yaml` find the location marked with
 ```
-# *** UNCOMMENT THE SECTION BELOW FOR APPROOV ***
+# *** UNCOMMENT THE LINES BELOW FOR APPROOV ***
 ```
-and change them as shown:
+and add the dependency for the `approov_service_flutter_httpclient` package (line 37):
 
-1. Add the dependency for the `approov_service_flutter_httpclient` package
 ```yaml
-  # *** UNCOMMENT THE SECTION BELOW FOR APPROOV ***
-  approov_service_flutter_httpclient: ^3.5.8
+  # *** UNCOMMENT THE LINES BELOW FOR APPROOV ***
+  approov_service_flutter_httpclient: ^3.7.0
 ```
 
-In the source file `quickstart-flutter-httpclient/example/lib/main.dart` find the two locations marked with a comment and change them:
+If you build the iOS app with CocoaPods, also open `quickstart-flutter-httpclient/example/ios/Podfile` and uncomment the Approov SDK pod (line 33). The SDK pod comes from GitHub, not from the CocoaPods trunk:
 
-1. Import the Approov service:
+```ruby
+  # *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+  # The Approov SDK pod comes from GitHub, not from the CocoaPods trunk
+  pod 'approov-ios-sdk', :git => 'https://github.com/approov/approov-ios-sdk.git', :tag => '3.7.0'
+```
+
+With Swift Package Manager, the default from Flutter 3.44, you do not need this line.
+
+In the source file `quickstart-flutter-httpclient/example/lib/main.dart` find the locations marked with a comment and change them:
+
+1. Import the Approov service (line 28):
 
 ```Dart
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 import 'package:approov_service_flutter_httpclient/approov_service_flutter_httpclient.dart';
 ```
 
-2. Initialize the Approov service:
-
-```Dart
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
-await ApproovService.initialize('<enter-your-config-string-here>');
-```
-
-The `main` function is already `async`. Keep the `await`: a successful initialization resets the service configuration, so the `addSubstitutionHeader` call that follows it is lost if it runs before initialization completes.
-
-The `<enter-your-config-string-here>` is a custom string that configures your Approov account access. This will have been provided in your Approov onboarding email.
-
-3. Create an Approov Client:
+2. Create an Approov client (lines 46 to 50):
 
 ```Dart
 // *** COMMENT THE LINE BELOW FOR APPROOV ***
-// final http.Client _client = http.Client();
+//final http.Client _client = http.Client();
 
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 final http.Client _client = ApproovClient();
 ```
 
-4. Update the Isolate Version (which uses `ApproovHttpClient`):
+3. Initialize the Approov service in `main` (line 58):
 
 ```Dart
-// *** COMMENT THE LINE BELOW FOR APPROOV ***
-//HttpClient client = HttpClient();
-
-// *** UNCOMMENT THE TWO LINES BELOW FOR APPROOV ***
+// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
 await ApproovService.initialize('<enter-your-config-string-here>');
-HttpClient client = ApproovHttpClient();
 ```
+
+The `main` function is already `async`. Keep the `await`: a successful initialization resets the service configuration, so the `addSubstitutionHeader` and `setServiceMutator` calls that follow it are lost if they run before initialization completes.
+
+The `<enter-your-config-string-here>` is a custom string that configures your Approov account access. This will have been provided in your Approov onboarding email.
 
 ### Select the Correct Shapes Endpoint
 
 The Shapes server provides the app with shapes using multiple versions of an API. Initially version 1 is used that only checks the API key configured in the app. Version 3 (https://shapes.approov.io/v3/shapes) requires a valid Approov token to be passed in the request as well as the correct API key.
 
-Now that we’re using Approov, let’s switch to use version 3 of the Shapes API. Edit the Dart source in `quickstart-flutter-httpclient/example/lib/main.dart` find the line of code:
+Now that we’re using Approov, let’s switch to use version 3 of the Shapes API. Edit the Dart source in `quickstart-flutter-httpclient/example/lib/main.dart` and find the line of code (line 33):
 
 ```Dart
 const String API_VERSION = 'v1';
@@ -175,7 +179,7 @@ Build the app on your preferred platform.
 
 For iOS: Note that it may be necessary to run the command `pod update` in the `quickstart-flutter-httpclient/example/ios` directory first as the Flutter Shapes app is built using the CocoaPods dependency framework.
 
-Install and run the app on a device and examine the logging. You should see in the logs that Approov is successfully fetching tokens, but the Shapes API is not returning valid shapes:
+Install and run the app on a device and tap _Get shape_. The meter now shows the API key and Approov checks. Approov is fetching tokens, but the Shapes API is not returning valid shapes, because Approov does not recognize the app yet:
 
 <p>
     <img src="readme-images/flutter-shapes-app-invalid.png" width="256" title="Invalid">
@@ -215,11 +219,11 @@ If it is not possible to download the correct certificate from the portal then i
 
 ## RUN THE SHAPES APP WITH API PROTECTION
 
-Restart the application on your device to ensure a new Approov token is fetched, tap _Shape_ and you should see this (or a different shape)::
+Restart the application on your device to ensure a new Approov token is fetched, tap _Get shape_ and you should see this (or a different shape):
 
-<a>
-    <img src="readme-images/flutter-shapes-app-square.png" width="256" title="Circle">
-</a>
+<p>
+    <img src="readme-images/flutter-shapes-app-approoved.png" width="256" title="Shape with Approov">
+</p>
 
 Congratulations, your API is now Approoved!
 
@@ -230,21 +234,45 @@ Congratulations, your API is now Approoved!
 If you still don't get a valid shape then there are some things you can try. Remember this may be because the device you are using has some characteristics that cause rejection for the currently set [Security Policy](https://approov.io/docs/latest/approov-usage-documentation/#security-policies) on your Approov account:
 
 * Ensure that the version of the app you are running is signed with the correct certificate.
-* Look at the Flutter logging for the device. Information about any Approov token fetched or an error is output at the debug level and is prefixed `ApproovService: updateRequest`. You can easily check the validity of the [loggable token](https://approov.io/docs/latest/approov-usage-documentation/#loggable-tokens) provided find out any reason for a failure.
+* Read the card in the app. Its _What to check_ hint says what the Shapes API found wrong with the request, and the `Shapes GET` log line has the request ID.
+* Look at the Flutter logging for the device. Call `ApproovService.setLoggingLevel(ApproovLogLevel.DEBUG)` after `initialize` to log the result of each token fetch and the [loggable token](https://approov.io/docs/latest/approov-usage-documentation/#loggable-tokens). You can check the validity of the loggable token to find out any reason for a failure.
 * Use `approov metrics` to see [Live Metrics](https://approov.io/docs/latest/approov-usage-documentation/#metrics-graphs) of the cause of failure.
 * You can use a debugger or emulator/simulator and get valid Approov tokens on a specific device by ensuring you are [forcing a device ID to pass](https://approov.io/docs/latest/approov-usage-documentation/#forcing-a-device-id-to-pass). As a shortcut, you can use the `latest` as discussed so that the `device ID` doesn't need to be extracted from the logs or an Approov token.
 * Also, you can use a debugger or Android emulator and get valid Approov tokens on any device if you [mark the signing certificate as being for development](https://approov.io/docs/latest/approov-usage-documentation/#development-app-signing-certificates).
 * Approov token data is logged to the console using a secure mechanism - that is, a _loggable_ version of the token is logged, rather than the _actual_ token for debug purposes. This is covered [here](https://www.approov.io/docs/latest/approov-usage-documentation/#loggable-tokens).
 
+## ADD MESSAGE SIGNING
+
+Version 5 of the Shapes API (https://shapes.approov.io/v5/shapes) also checks a [message signature](https://github.com/approov/approov-service-flutter-httpclient/blob/main/ADVANCED.md#message-signing) on each request. To try it, change the version in `main.dart` (line 33):
+
+```Dart
+const String API_VERSION = 'v5';
+```
+
+and uncomment the line that installs the message signer, after `initialize` in `main` (line 64):
+
+```Dart
+// *** UNCOMMENT THE LINE BELOW FOR APPROOV USING MESSAGE SIGNING ***
+ApproovService.setServiceMutator(ApproovDefaultMessageSigning.combined());
+```
+
+Without this line, the API rejects the request because it has no signature. With it, tap _Get shape_ and you should see a shape again. When the API says that it checked a valid install signature, the meter fills the _Signature_ segment:
+
+<p>
+    <img src="readme-images/flutter-shapes-app-signed.png" width="256" title="Signed shape">
+</p>
+
+The API can check the install signature only if your Approov account adds the install public key to its tokens. If it does not, turn it on with `approov policy -setInstallPubKey on`.
+
 ## SHAPES APP WITH SECRETS PROTECTION
 
-This section provides an illustration of an alternative option for Approov protection if you are not able to modify the backend to add an Approov Token check. Firstly, revert any previous change to use the version 1 Shapes endpoint that simply checks for an API key:
+This section provides an illustration of an alternative option for Approov protection if you are not able to modify the backend to add an Approov Token check. Firstly, revert any previous change to use the version 1 Shapes endpoint that simply checks for an API key (line 33 of `main.dart`):
 
 ```Dart
 const String API_VERSION = 'v1';
 ```
 
-The `API_KEY` should also be changed to the following, removing the actual API key out of the code:
+The `API_KEY` (line 44) should also be changed to the following, removing the actual API key out of the code:
 
 ```Dart
 const API_KEY = "shapes_api_key_placeholder";
@@ -257,13 +285,11 @@ approov secstrings -addKey shapes_api_key_placeholder -predefinedValue yXClypapW
 
 > Note that this command requires an [admin role](https://approov.io/docs/latest/approov-usage-documentation/#account-access-roles).
 
-Next we need to inform Approov that it needs to substitute the placeholder value for the real API key on the `api-key` header. This line of code needs to be changed as follows:
+Next we need to inform Approov that it needs to substitute the placeholder value for the real API key on the `api-key` header. This line of code in `main` (line 61) needs to be changed as follows:
 
 ```Dart
 // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
 ApproovService.addSubstitutionHeader("api-key", null);
 ```
 
-Note that is also an indentical line in Isolate version of the shape fetching that also needs to be uncommented.
-
-Run the app again without making any changes to the app and press the `Get Shape` button. You should now see a valid shape. This means that the app is able to access the API key, even though it is no longer embedded in the app configuration, and provide it to the shapes request.
+Run the app again without making any changes to the app and press the _Get shape_ button. You should now see a valid shape. This means that the app is able to access the API key, even though it is no longer embedded in the app configuration, and provide it to the shapes request.

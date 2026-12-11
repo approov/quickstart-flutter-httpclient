@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The canvas token of the Shapes app, behind the app while it starts -->
+    <color name="canvas">#FAF9F6</color>
+    <!-- Background of the adaptive app icon -->
+    <color name="ic_launcher_background">#16161A</color>
+</resources>
