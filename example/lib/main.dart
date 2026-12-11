@@ -24,12 +24,10 @@ import 'package:http/http.dart' as http;
 import 'shapes/shapes_request.dart';
 import 'shapes/shapes_screen.dart';
 
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+// *** STEP 4: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
 //import 'package:approov_service_flutter_httpclient/approov_service_flutter_httpclient.dart';
 
-// Shapes API v1 is protected by an API key only - this is used initially and for SECRETS PROTECTION
-// v3 is protected by an API key and an Approov token - use this for API PROTECTION
-// v5 also checks the request's message signature - use this for API PROTECTION with message signing
+// STEP 7: change v1 to v3. STEP 8: change v3 to v5. STEP 9: change back to v1.
 const String API_VERSION = 'v1';
 
 // Endpoint URLs to be used
@@ -39,29 +37,27 @@ const String SHAPE_URL = "https://shapes.approov.io/$API_VERSION/shapes";
 // Sent as X-Approov-Quickstart on every request, so the Shapes API can count each quickstart
 const String QUICKSTART_ID = "quickstart-flutter-httpclient";
 
-// API key 'yXClypapWNHIifHUWmBIyPFAm' used to protect the shapes endpoint. Change this to 'shapes_api_key_placeholder' when
-// using SECRETS PROTECTION
+// STEP 9: replace the API key with shapes_api_key_placeholder
 const API_KEY = "yXClypapWNHIifHUWmBIyPFAm";
 
-// *** COMMENT THE LINE BELOW FOR APPROOV ***
+// *** STEP 6: COMMENT OUT THE LINE BELOW ***
 final http.Client _client = http.Client();
 
-// *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
+// *** STEP 6: UNCOMMENT THE LINE BELOW TO SEND REQUESTS THROUGH APPROOV ***
 //final http.Client _client = ApproovClient();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // *** UNCOMMENT THE LINE BELOW FOR APPROOV ***
-  // Wait for initialization to complete before any other ApproovService call. A successful
-  // initialization resets the service configuration, so a call made before it completes is lost.
+  // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
+  // Keep the await: initialize resets the settings, so the lines below must run after it.
   //await ApproovService.initialize('<enter-your-config-string-here>');
 
-  // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING SECRETS PROTECTION ***
-  //ApproovService.addSubstitutionHeader("api-key", null);
-
-  // *** UNCOMMENT THE LINE BELOW FOR APPROOV USING MESSAGE SIGNING ***
+  // *** STEP 8: UNCOMMENT THE LINE BELOW TO SIGN EACH REQUEST ***
   //ApproovService.setServiceMutator(ApproovDefaultMessageSigning.combined());
+
+  // *** STEP 9: UNCOMMENT THE LINE BELOW TO PROTECT THE API KEY ***
+  //ApproovService.addSubstitutionHeader("api-key", null);
 
   // execute the main function of the app
   runApp(ShapesApp(
