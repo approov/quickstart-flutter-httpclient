@@ -253,9 +253,9 @@ Run the app with `flutter run` and tap **Get shape**. You should see:
 **A copied key is no longer enough.** The v3 endpoint also needs a valid Approov token, and only your app, on a device that passed Approov's checks, gets one. No shape? See [If you don't get a shape](#if-you-dont-get-a-shape).
 
 <details>
-<summary>Hot reload is not enough</summary>
+<summary>Why not hot reload</summary>
 
-The package has native code, so the first run after step 2 needs a full build: stop the app and run `flutter run` again. In steps 8 and 9 a hot restart is enough (press `R` in the `flutter run` terminal). A hot reload (`r`) is not, because `main()` reads the URL, the API key and the Approov settings only once.
+The package has native code, so the app needs a full build after step 2. In steps 8 and 9, stop the app and run it again too. A hot reload (`r`) does not pick up these changes, because `main()` reads the URL, the API key and the Approov settings only once.
 </details>
 
 <picture>
@@ -341,7 +341,7 @@ The card under the shape says what went wrong. Tap the copy button to copy the r
 | Not sent, with an ARC | Approov stopped the request. Send the ARC to support, or [decode it](https://docs.approov.io/app-integration/frontend/attestation/#decoding-an-attestation-response-code). |
 | Not sent, pinning check | A proxy such as Charles or mitmproxy is intercepting traffic. Turn it off. |
 
-If the app stays blank when it starts, `initialize` did not accept the config string in step 4. The `flutter run` terminal shows the `ApproovException`. Copy the config string again.
+If the app stays on its launch screen, `initialize` did not accept the config string in step 4. The `flutter run` terminal shows `Unhandled Exception: ApproovException`. Copy the config string again.
 
 <details>
 <summary>Still stuck</summary>
