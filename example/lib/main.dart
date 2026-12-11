@@ -27,6 +27,9 @@ import 'shapes/shapes_screen.dart';
 // *** STEP 4: UNCOMMENT THE LINE BELOW TO ADD APPROOV ***
 //import 'package:approov_service_flutter_httpclient/approov_service_flutter_httpclient.dart';
 
+// *** STEP 5: UNCOMMENT THE LINE BELOW TO USE kDebugMode ***
+//import 'package:flutter/foundation.dart';
+
 // STEP 7: change v1 to v3. STEP 8: change v3 to v5. STEP 9: change back to v1.
 const String API_VERSION = 'v1';
 
@@ -52,6 +55,11 @@ Future<void> main() async {
   // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
   // Keep the await: initialize resets the settings, so the lines below must run after it.
   //await ApproovService.initialize('<enter-your-config-string-here>');
+
+  // *** STEP 5: UNCOMMENT THE LINES BELOW AND ADD YOUR DEV KEY ***
+  //if (kDebugMode) {
+  //  await ApproovService.setDevKey('<enter-your-dev-key-here>');
+  //}
 
   // *** STEP 8: UNCOMMENT THE LINE BELOW TO SIGN EACH REQUEST ***
   //ApproovService.setServiceMutator(ApproovDefaultMessageSigning.combined());
