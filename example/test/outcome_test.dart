@@ -156,7 +156,7 @@ void main() {
       final o = Outcome.fromFailure(ApproovException('ApproovService has not been initialized'));
       expect(o.title, "Approov isn't set up correctly");
       expect(o.body, 'ApproovService has not been initialized');
-      expect(o.hint, startsWith("Check the Approov setup steps in this quickstart's README"));
+      expect(o.hint, startsWith('Check step 4 of the tutorial'));
     });
 
     test('TLS failure through the Approov client is pinning', () {
