@@ -52,8 +52,8 @@ final http.Client _client = http.Client();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
   // Keep the await: initialize resets the settings, so the lines below must run after it.
+  // *** STEP 4: UNCOMMENT THE LINE BELOW AND ADD YOUR CONFIG STRING ***
   //await ApproovService.initialize('<enter-your-config-string-here>');
 
   // *** STEP 5: UNCOMMENT THE LINES BELOW AND ADD YOUR DEV KEY ***
