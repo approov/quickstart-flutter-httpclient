@@ -31,7 +31,6 @@
 .pub/
 example/build/
 example/ios/Podfile.lock
-example/ios/Runner.xcworkspace/
 example/ios/build/
 
 # Web related
